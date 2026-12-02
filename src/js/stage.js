@@ -146,7 +146,6 @@ const stageMethods = {
     if (this.root) {
       this.root.style.removeProperty("--kinetic-cam-x");
       this.root.style.removeProperty("--kinetic-cam-yaw");
-      this.root.style.removeProperty("--kinetic-bg-x");
     }
   },
 
@@ -366,7 +365,6 @@ const stageMethods = {
       if (this.root) {
         this.root.style.removeProperty("--kinetic-cam-x");
         this.root.style.removeProperty("--kinetic-cam-yaw");
-        this.root.style.removeProperty("--kinetic-bg-x");
       }
       return;
     }
@@ -414,7 +412,7 @@ const stageMethods = {
       return;
     }
 
-    const minHoldMs = kineticSpeed === "chill" ? 240 : (kineticSpeed === "snappy" ? 0 : 140);
+    const minHoldMs = kineticSpeed === "chill" ? 320 : (kineticSpeed === "snappy" ? 60 : 160);
     const nowPerf = typeof performance !== "undefined" ? performance.now() : Date.now();
     const timeDelta = Math.abs(curEffectiveTime - (this._lastKineticEffectiveTime ?? curEffectiveTime));
     const sameLineForward = activeLineIdx === this._lastKineticLineIdx && chunkIdx > this._lastKineticChunkIdx && timeDelta < 0.35;
@@ -431,15 +429,15 @@ const stageMethods = {
 
     const seq = this._kineticWordSeq;
     const side = (seq % 2 === 1) ? -1 : 1;
-    const lenFactor = Math.max(0.18, 1 - Math.max(0, chunk.text.length - 8) / 28);
-    const maxVw = kineticMode === "line" ? 1.8 : 7.2;
-    const rawVw = (2.4 + ((seq * 3) % 3) * 1.1) * lenFactor;
-    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.82 : 1.0);
+    const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
+    const maxVw = kineticMode === "line" ? 1.4 : 5.2;
+    const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
+    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
     const kx = kxVw.toFixed(2) + "vw";
-    const ky = clamp(((seq * 11) % 26) - 14 - (side > 0 ? 4 : 0), -18, 12) + "px";
-    const krot = (side * (0.45 + (seq % 3) * 0.25)).toFixed(2) + "deg";
+    const ky = (((seq % 3) - 1) * 5) + "px";
+    const krot = (side * (0.35 + (seq % 3) * 0.15)).toFixed(2) + "deg";
 
-    const maxDepth = kineticSpeed === "snappy" ? 4 : 3;
+    const maxDepth = 4;
     const existing = Array.from(this.kineticWordsEl.children);
     for (let i = 0; i < existing.length; i++) {
       const node = existing[i];
@@ -479,9 +477,10 @@ const stageMethods = {
 
     if (this.root) {
       const isNarrow = typeof window !== "undefined" && window.innerWidth < 900;
-      this.root.style.setProperty("--kinetic-cam-x", (-side * 10).toFixed(1) + "px");
-      this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (side * 2.1).toFixed(2) + "deg");
-      this.root.style.setProperty("--kinetic-bg-x", (-side * 14).toFixed(1) + "px");
+      const camShift = kineticSpeed === "chill" ? 3.0 : 5.0;
+      const camYaw = kineticSpeed === "chill" ? 0.65 : 1.1;
+      this.root.style.setProperty("--kinetic-cam-x", (-side * camShift).toFixed(1) + "px");
+      this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (side * camYaw).toFixed(2) + "deg");
     }
   },
 
@@ -529,19 +528,17 @@ const stageMethods = {
     if (!this.root || !this.customBgEl) return;
     const mode = normalizeEnum("backdropMode", this.settings.backdropMode);
     const stageLayout = normalizeEnum("stageLayout", this.settings.stageLayout);
-    const kineticNeedsArt = stageLayout === "kinetic" && !isSolidBackdrop(mode) && mode !== "custom";
+    const stageNeedsArt = (stageLayout === "kinetic" || stageLayout === "immersive") && !isSolidBackdrop(mode) && mode !== "custom";
     const showcaseArt = this._scEls?.art?.getAttribute("src") || "";
     const dockArt = this._dockEls?.art?.getAttribute("src") || "";
     const artUrl = this.lastArtworkTrackUrl || showcaseArt || dockArt || "";
     const hasArt = Boolean(artUrl && !artUrl.startsWith("data:image/gif;base64,R0lGOD"));
-    this.root.classList.toggle("has-artwork-bg", (mode === "artwork" || kineticNeedsArt) && hasArt);
+    this.root.classList.toggle("has-artwork-bg", (mode === "artwork" || stageNeedsArt) && hasArt);
 
-    if (mode === "artwork" || kineticNeedsArt) {
+    if (mode === "artwork" || stageNeedsArt) {
       this.root.classList.toggle("has-custom-bg", hasArt);
       const artOp = clamp(Number(this.settings.artworkBgOpacity) || 0.82, 0.20, 1);
-      const artBlur = kineticNeedsArt && mode !== "artwork"
-        ? clamp(Number(this.settings.artworkBgBlur) || 8, 4, 48)
-        : clamp(Number(this.settings.artworkBgBlur) || 0, 0, 48);
+      const artBlur = clamp(Number(this.settings.artworkBgBlur) || 0, 0, 48);
       if (this.customBgVideo) {
         this.customBgVideo.style.display = "none";
         try { this.customBgVideo.pause(); } catch (e) {}
@@ -554,12 +551,10 @@ const stageMethods = {
         if (artBlur > 0) filterParts.push(`blur(${artBlur}px)`);
         if (this.settings.adaptiveScrim !== false) filterParts.push("brightness(var(--art-img-brightness, 1))");
         this.customBgImg.style.filter = filterParts.length ? filterParts.join(" ") : "none";
-        if (kineticNeedsArt && mode !== "artwork") {
-          this.customBgImg.style.transform = "translate3d(var(--kinetic-bg-x, 0px), 0px, 0px) scale(1.10)";
-        } else if (this.settings.kenBurnsMotion !== false) {
+        if (this.settings.kenBurnsMotion !== false) {
           this.customBgImg.style.transform = "";
         } else {
-          this.customBgImg.style.transform = artBlur > 0 ? "scale(1.08)" : "none";
+          this.customBgImg.style.transform = stageNeedsArt && mode !== "artwork" ? "scale(1.04)" : (artBlur > 0 ? "scale(1.08)" : "none");
         }
       } else if (this.customBgImg) {
         this.customBgImg.style.display = "none";
@@ -755,12 +750,13 @@ const stageMethods = {
     if (w <= 0 || h <= 0) return;
 
     const mode = normalizeEnum("backdropMode", this.settings.backdropMode);
-    const kineticArtworkActive =
-      normalizeEnum("stageLayout", this.settings.stageLayout) === "kinetic" &&
+    const activeStageLayout = normalizeEnum("stageLayout", this.settings.stageLayout);
+    const stageArtworkActive =
+      (activeStageLayout === "kinetic" || activeStageLayout === "immersive") &&
       this.root?.classList.contains("has-artwork-bg") &&
       !isSolidBackdrop(mode) &&
       mode !== "custom";
-    if (kineticArtworkActive || isSolidBackdrop(mode) || mode === "simple" || mode === "custom" || mode === "artwork") return;
+    if (stageArtworkActive || isSolidBackdrop(mode) || mode === "simple" || mode === "custom" || mode === "artwork") return;
 
     ctx.clearRect(0, 0, w, h);
 
