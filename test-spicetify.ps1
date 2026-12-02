@@ -85,7 +85,7 @@ $Tail = @'
   try {
     const ext = window.__SPICETIFY_IDE_LYRICS_ACTIVE__;
     assert("ExtensionMounted", !!ext, "Extension instance must exist");
-    assert("EngineVersionIs110", ext.version === "1.1.0", "Spicetify engine version must be 1.1.0, got=" + ext.version);
+    assert("EngineVersionIs111", ext.version === "1.1.1", "Spicetify engine version must be 1.1.1, got=" + ext.version);
     assert("RootCreated", !!document.getElementById("spicetify-ide-visualizer-root"), "Root DOM must exist");
     assert("CanvasCreated", !!document.getElementById("spicetify-ide-canvas"), "Canvas element must exist");
     assert("PillCreated", !!document.getElementById("spicetify-ide-floating-pill"), "Floating pill must exist");
