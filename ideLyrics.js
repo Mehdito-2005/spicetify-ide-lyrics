@@ -2449,7 +2449,8 @@
       inset: 0;
       align-items: center;
       justify-content: center;
-      perspective: 1100px;
+      perspective: 760px;
+      perspective-origin: 50% 36%;
       transform-style: preserve-3d;
       pointer-events: none;
       overflow: hidden;
@@ -2523,11 +2524,11 @@
     @keyframes spicetifyKineticPunchIn {
       0% {
         opacity: 0;
-        transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.18), calc(var(--ky, 0px) + 28px), 210px) rotateZ(var(--krot, 0deg)) scale(1.22);
+        transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.55), calc(var(--ky, 0px) - 7vh), -300px) rotateX(22deg) rotateY(calc(var(--kyaw, 0deg) * 1.25)) rotateZ(var(--krot, 0deg)) scale(0.65);
       }
       100% {
         opacity: 1;
-        transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--cinematic-bass, 0)), 40px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.03 * var(--cinematic-bass, 0)));
+        transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--cinematic-bass, 0)), -90px) rotateX(12deg) rotateY(var(--kyaw, 0deg)) rotateZ(var(--krot, 0deg)) scale(calc(1.06 + 0.03 * var(--cinematic-bass, 0)));
       }
     }
 
@@ -2544,9 +2545,10 @@
       --kx: 0vw;
       --ky: 0px;
       --krot: 0deg;
+      --kyaw: 0deg;
       position: absolute;
       left: 50%;
-      top: 56%;
+      top: 38%;
       margin: 0;
       padding: 0 28px;
       max-width: min(68vw, 860px);
@@ -2607,39 +2609,41 @@
       z-index: 10;
       filter: none;
       animation: spicetifyKineticPunchIn var(--kinetic-in-dur, 760ms) var(--kinetic-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-      transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--cinematic-bass, 0)), 40px) rotateZ(var(--krot, 0deg)) scale(calc(1.0 + 0.03 * var(--cinematic-bass, 0)));
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55), 0 0 calc(20px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) var(--neon-glow, var(--cursor-glow)), 0 0 calc(40px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) var(--neon-glow-alt, var(--tok-method));
+      transform: translate(-50%, -50%) translate3d(var(--kx, 0vw), calc(var(--ky, 0px) - 2px * var(--cinematic-bass, 0)), -90px) rotateX(12deg) rotateY(var(--kyaw, 0deg)) rotateZ(var(--krot, 0deg)) scale(calc(1.06 + 0.03 * var(--cinematic-bass, 0)));
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.6), 0 0 calc(20px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) var(--neon-glow, var(--cursor-glow)), 0 0 calc(40px * (1 + var(--song-energy, 0) * 0.35) * var(--ide-glow-mult, 1)) var(--neon-glow-alt, var(--tok-method));
     }
 
     .spicetify-kinetic-word[data-depth="1"] {
-      opacity: 0.62;
+      opacity: 0.72;
       z-index: 8;
-      filter: blur(1.1px);
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.90), calc(var(--ky, 0px) - 44px), -65px) rotateZ(calc(var(--krot, 0deg) * 0.9)) scale(0.78);
+      filter: blur(0.6px);
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.32), calc(var(--ky, 0px) + 13vh), 45px) rotateX(5deg) rotateY(calc(var(--kyaw, 0deg) * 1.15)) rotateZ(calc(var(--krot, 0deg) * 1.1)) scale(1.08);
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
     }
 
     .spicetify-kinetic-word[data-depth="2"] {
-      opacity: 0.36;
+      opacity: 0.44;
       z-index: 6;
       will-change: auto;
-      filter: blur(2.3px);
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.82), calc(var(--ky, 0px) - 84px), -165px) rotateZ(calc(var(--krot, 0deg) * 0.8)) scale(0.61);
+      filter: blur(1.5px);
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 1.72), calc(var(--ky, 0px) + 26vh), 170px) rotateX(-4deg) rotateY(calc(var(--kyaw, 0deg) * 1.3)) rotateZ(calc(var(--krot, 0deg) * 1.25)) scale(1.12);
+      text-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
     }
 
     .spicetify-kinetic-word[data-depth="3"] {
       opacity: 0.16;
       z-index: 4;
       will-change: auto;
-      filter: blur(3.8px);
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.74), calc(var(--ky, 0px) - 120px), -265px) rotateZ(calc(var(--krot, 0deg) * 0.7)) scale(0.48);
+      filter: blur(2.8px);
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 2.15), calc(var(--ky, 0px) + 41vh), 285px) rotateX(-14deg) rotateY(calc(var(--kyaw, 0deg) * 1.45)) rotateZ(calc(var(--krot, 0deg) * 1.4)) scale(1.16);
     }
 
     .spicetify-kinetic-word[data-depth="4"] {
       opacity: 0;
       z-index: 2;
       will-change: auto;
-      filter: blur(5.5px);
-      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 0.68), calc(var(--ky, 0px) - 152px), -360px) rotateZ(calc(var(--krot, 0deg) * 0.6)) scale(0.38);
+      filter: blur(4.4px);
+      transform: translate(-50%, -50%) translate3d(calc(var(--kx, 0vw) * 2.60), calc(var(--ky, 0px) + 58vh), 390px) rotateX(-22deg) rotateY(calc(var(--kyaw, 0deg) * 1.6)) rotateZ(calc(var(--krot, 0deg) * 1.5)) scale(1.22);
     }
 
     #spicetify-ide-visualizer-root[data-kinetic-speed="snappy"] .spicetify-kinetic-word[data-depth="4"] {
@@ -4445,13 +4449,14 @@
 
       const seq = this._kineticWordSeq;
       const side = (seq % 2 === 1) ? -1 : 1;
-      const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
-      const maxVw = kineticMode === "line" ? 1.4 : 5.2;
-      const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
-      const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
+      const lenFactor = Math.max(0.32, 1 - Math.max(0, chunk.text.length - 8) / 28);
+      const maxVw = kineticMode === "line" ? 3.0 : 8.5;
+      const rawVw = (5.2 + ((seq * 2) % 3) * 1.4) * lenFactor;
+      const kxVw = side * Math.min(maxVw, rawVw);
       const kx = kxVw.toFixed(2) + "vw";
       const ky = (((seq % 3) - 1) * 5) + "px";
-      const krot = (side * (0.35 + (seq % 3) * 0.15)).toFixed(2) + "deg";
+      const krot = (side * (0.6 + (seq % 3) * 0.25)).toFixed(2) + "deg";
+      const kyaw = (-side * (8.5 + (seq % 3) * 2.0) * (kineticMode === "line" ? 0.55 : 1.0)).toFixed(2) + "deg";
 
       const maxDepth = 4;
       const existing = Array.from(this.kineticWordsEl.children);
@@ -4470,6 +4475,7 @@
       el.style.setProperty("--kx", kx);
       el.style.setProperty("--ky", ky);
       el.style.setProperty("--krot", krot);
+      el.style.setProperty("--kyaw", kyaw);
 
       const tokSpans = [];
       for (let idx = 0; idx < chunk.words.length; idx++) {
@@ -4493,10 +4499,10 @@
 
       if (this.root) {
         const isNarrow = typeof window !== "undefined" && window.innerWidth < 900;
-        const camShift = kineticSpeed === "chill" ? 3.0 : 5.0;
-        const camYaw = kineticSpeed === "chill" ? 0.65 : 1.1;
+        const camShift = kineticSpeed === "chill" ? 6.0 : 10.0;
+        const camYaw = kineticSpeed === "chill" ? 1.4 : 2.0;
         this.root.style.setProperty("--kinetic-cam-x", (-side * camShift).toFixed(1) + "px");
-        this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (side * camYaw).toFixed(2) + "deg");
+        this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (-side * camYaw).toFixed(2) + "deg");
       }
     },
 

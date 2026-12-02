@@ -429,13 +429,14 @@ const stageMethods = {
 
     const seq = this._kineticWordSeq;
     const side = (seq % 2 === 1) ? -1 : 1;
-    const lenFactor = Math.max(0.24, 1 - Math.max(0, chunk.text.length - 8) / 30);
-    const maxVw = kineticMode === "line" ? 1.4 : 5.2;
-    const rawVw = (2.6 + ((seq * 2) % 3) * 0.9) * lenFactor;
-    const kxVw = side * Math.min(maxVw, rawVw) * (side > 0 ? 0.88 : 1.0);
+    const lenFactor = Math.max(0.32, 1 - Math.max(0, chunk.text.length - 8) / 28);
+    const maxVw = kineticMode === "line" ? 3.0 : 8.5;
+    const rawVw = (5.2 + ((seq * 2) % 3) * 1.4) * lenFactor;
+    const kxVw = side * Math.min(maxVw, rawVw);
     const kx = kxVw.toFixed(2) + "vw";
     const ky = (((seq % 3) - 1) * 5) + "px";
-    const krot = (side * (0.35 + (seq % 3) * 0.15)).toFixed(2) + "deg";
+    const krot = (side * (0.6 + (seq % 3) * 0.25)).toFixed(2) + "deg";
+    const kyaw = (-side * (8.5 + (seq % 3) * 2.0) * (kineticMode === "line" ? 0.55 : 1.0)).toFixed(2) + "deg";
 
     const maxDepth = 4;
     const existing = Array.from(this.kineticWordsEl.children);
@@ -454,6 +455,7 @@ const stageMethods = {
     el.style.setProperty("--kx", kx);
     el.style.setProperty("--ky", ky);
     el.style.setProperty("--krot", krot);
+    el.style.setProperty("--kyaw", kyaw);
 
     const tokSpans = [];
     for (let idx = 0; idx < chunk.words.length; idx++) {
@@ -477,10 +479,10 @@ const stageMethods = {
 
     if (this.root) {
       const isNarrow = typeof window !== "undefined" && window.innerWidth < 900;
-      const camShift = kineticSpeed === "chill" ? 3.0 : 5.0;
-      const camYaw = kineticSpeed === "chill" ? 0.65 : 1.1;
+      const camShift = kineticSpeed === "chill" ? 6.0 : 10.0;
+      const camYaw = kineticSpeed === "chill" ? 1.4 : 2.0;
       this.root.style.setProperty("--kinetic-cam-x", (-side * camShift).toFixed(1) + "px");
-      this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (side * camYaw).toFixed(2) + "deg");
+      this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (-side * camYaw).toFixed(2) + "deg");
     }
   },
 
