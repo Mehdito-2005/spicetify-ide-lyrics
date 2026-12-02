@@ -57,7 +57,7 @@ def build_bundle() -> str:
         js_sections.append(f"  // --- {rel} ---\n{body}")
 
     header = """/**
- * Spicetify IDE Lyrics v1.0.0
+ * Spicetify IDE Lyrics v1.1.0
  * Synchronized lyric visualizer styled as code syntax with 3D perspective and screensaver mode for Spotify.
  *
  * Generated from spicetify-ide-lyrics/src/ via spicetify-ide-lyrics/build.py.

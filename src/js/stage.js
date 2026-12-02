@@ -364,7 +364,9 @@ const stageMethods = {
       this._lastKineticChunkIdx = -1;
       if (this.root) {
         this.root.style.removeProperty("--kinetic-cam-x");
+        this.root.style.removeProperty("--kinetic-cam-y");
         this.root.style.removeProperty("--kinetic-cam-yaw");
+        this.root.style.removeProperty("--kinetic-cam-roll");
       }
       return;
     }
@@ -412,7 +414,7 @@ const stageMethods = {
       return;
     }
 
-    const minHoldMs = kineticSpeed === "chill" ? 320 : (kineticSpeed === "snappy" ? 60 : 160);
+    const minHoldMs = kineticSpeed === "chill" ? 360 : (kineticSpeed === "snappy" ? 70 : 180);
     const nowPerf = typeof performance !== "undefined" ? performance.now() : Date.now();
     const timeDelta = Math.abs(curEffectiveTime - (this._lastKineticEffectiveTime ?? curEffectiveTime));
     const sameLineForward = activeLineIdx === this._lastKineticLineIdx && chunkIdx > this._lastKineticChunkIdx && timeDelta < 0.35;
@@ -479,10 +481,14 @@ const stageMethods = {
 
     if (this.root) {
       const isNarrow = typeof window !== "undefined" && window.innerWidth < 900;
-      const camShift = kineticSpeed === "chill" ? 6.0 : 10.0;
-      const camYaw = kineticSpeed === "chill" ? 1.4 : 2.0;
+      const camShift = kineticSpeed === "chill" ? 9.0 : 14.0;
+      const camBob = ((seq % 3) - 1) * (kineticSpeed === "chill" ? 3.5 : 5.0);
+      const camYaw = kineticSpeed === "chill" ? 1.8 : 2.6;
+      const camRoll = kineticSpeed === "chill" ? 0.65 : 0.95;
       this.root.style.setProperty("--kinetic-cam-x", (-side * camShift).toFixed(1) + "px");
+      this.root.style.setProperty("--kinetic-cam-y", camBob.toFixed(1) + "px");
       this.root.style.setProperty("--kinetic-cam-yaw", isNarrow ? "0deg" : (-side * camYaw).toFixed(2) + "deg");
+      this.root.style.setProperty("--kinetic-cam-roll", isNarrow ? "0deg" : (side * camRoll).toFixed(2) + "deg");
     }
   },
 
