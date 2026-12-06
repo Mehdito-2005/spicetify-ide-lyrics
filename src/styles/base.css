@@ -1,0 +1,399 @@
+:root {
+  --sp-ide-font: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, "Cascadia Code", Consolas, "Ubuntu Mono", "DejaVu Sans Mono", "Vazirmatn", "Segoe UI", "Noto Sans Arabic", "PingFang SC", "Microsoft YaHei", "Meiryo", ui-monospace, monospace;
+  --bg-core: #09090f;
+  --tok-keyword: #ff4fa8;
+  --tok-method: #ff9933;
+  --tok-string: #2dd4bf;
+  --tok-variable: #60a5fa;
+  --tok-number: #a78bfa;
+  --tok-comment: rgba(255, 255, 255, 0.45);
+  --cursor-top: #ffbe44;
+  --cursor-mid: #ff6a00;
+  --cursor-bot: #ff3d00;
+  --cursor-glow: #ff7700;
+  --neon-glow: #38e8ff;
+  --neon-glow-alt: #ff4fa8;
+  --contrast-glow: #38e8ff;
+  --contrast-glow-alt: #ff4fa8;
+  --ide-line-height: 1.48;
+  --ide-line-margin: 0.2em;
+  --ide-token-padding: 1.4px 4px;
+  --ide-plane-padding-left: 4%;
+  --ide-glow-mult: 1.00;
+}
+
+#spicetify-ide-visualizer-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9990;
+  overflow: hidden;
+  background: var(--bg-core, #09090f);
+  transition: background 0.6s ease;
+  font-family: var(--sp-ide-font);
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  user-select: none;
+}
+
+#spicetify-ide-visualizer-root.is-active {
+  display: flex;
+}
+
+#spicetify-ide-visualizer-root.is-disabled {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-canvas,
+#spicetify-ide-visualizer-root.is-disabled .spicetify-ide-stage,
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-cover-showcase,
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-player-dock,
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-settings-panel {
+  display: none !important;
+}
+
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-floating-pill,
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-lock-overlay {
+  pointer-events: auto !important;
+}
+
+#spicetify-ide-visualizer-root.is-disabled #spicetify-ide-floating-pill button:not([data-act="toggle-enable"]):not([data-act="close-visualizer"]) {
+  display: none !important;
+}
+
+#spicetify-ide-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.spicetify-ide-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  overflow: hidden;
+}
+
+.spicetify-ide-plane {
+  position: relative;
+  width: 90%;
+  max-width: 1300px;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  padding-left: var(--ide-plane-padding-left);
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+.spicetify-ide-interlude {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(9, 6, 20, 0.78);
+  border: 1px solid rgba(125, 207, 255, 0.25);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.spicetify-ide-interlude.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.spicetify-ide-interlude-label {
+  display: none;
+}
+
+.spicetify-ide-interlude-track {
+  width: min(460px, 68vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.spicetify-ide-interlude-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tok-keyword, #7dcfff);
+  transition: width 0.08s linear;
+}
+
+.spicetify-ide-line {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: fit-content;
+  font-size: var(--ide-font-size, 38px);
+  line-height: var(--ide-line-height);
+  margin-bottom: var(--ide-line-margin);
+  padding: 6px 14px;
+  margin-left: -14px;
+  border-left: 4px solid transparent;
+  border-radius: 8px;
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+  opacity: 0.14;
+  filter: blur(2.5px);
+  cursor: pointer;
+}
+
+.spicetify-ide-line.is-near-1 {
+  opacity: 0.50;
+  filter: blur(0.6px);
+}
+
+.spicetify-ide-line.is-near-2 {
+  opacity: 0.28;
+  filter: blur(1.5px);
+}
+
+.spicetify-ide-line.is-active-line {
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: translateZ(28px) scale(1.04);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 75%, transparent 100%) !important;
+  border-left-color: var(--tok-keyword) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(255, 255, 255, 0.04);
+}
+
+.spicetify-ide-line.is-active-line .spicetify-line-gutter {
+  color: #ffffff !important;
+  text-shadow: 0 0 10px var(--tok-keyword);
+  font-weight: 800;
+}
+
+.spicetify-ide-line.is-active-line .spicetify-code-token {
+  font-weight: 650;
+  filter: brightness(1.3) drop-shadow(0 0 6px color-mix(in srgb, var(--tok-keyword) 27%, transparent));
+}
+
+.spicetify-ide-plane:not(.is-typewriter) .spicetify-ide-line.is-active-line .spicetify-code-token.is-sung {
+  opacity: 0.96;
+}
+
+.spicetify-ide-plane:not(.is-typewriter) .spicetify-ide-line.is-active-line .spicetify-code-token.is-upcoming {
+  opacity: 0.56;
+}
+
+.spicetify-ide-line:hover {
+  opacity: 0.72;
+  filter: blur(0px);
+}
+
+.spicetify-ide-line-comment,
+.code-comment {
+  flex: 1 0 100%;
+  width: 100%;
+  padding-left: calc(2.5em + 20px);
+  font-size: 0.62em;
+  line-height: 1.35;
+  color: var(--tok-comment, rgba(255, 255, 255, 0.45));
+  font-style: italic;
+  opacity: 0.78;
+  margin-top: 2px;
+  white-space: normal;
+  word-break: break-word;
+  pointer-events: none;
+}
+
+.spicetify-ide-line.is-active-line .spicetify-ide-line-comment,
+.spicetify-ide-line.is-active-line .code-comment {
+  opacity: 0.92;
+}
+
+.spicetify-ide-line.is-rtl {
+  direction: rtl;
+  flex-direction: row;
+  text-align: right;
+  border-left: none;
+  border-right: 4px solid transparent;
+}
+
+.spicetify-ide-line.is-rtl.is-active-line {
+  border-right-color: var(--tok-keyword) !important;
+}
+
+.spicetify-ide-line.is-rtl .spicetify-line-gutter {
+  margin-right: 0;
+  margin-left: 14px;
+  text-align: left;
+}
+
+.spicetify-ide-line.is-rtl .spicetify-ide-line-comment,
+.spicetify-ide-line.is-rtl .code-comment {
+  padding-left: 0;
+  padding-right: calc(2.5em + 20px);
+  direction: rtl;
+  text-align: right;
+}
+
+.spicetify-ide-line-adlib {
+  flex: 1 0 100%;
+  width: 100%;
+  padding-left: calc(2.5em + 28px);
+  font-size: 0.58em;
+  line-height: 1.3;
+  color: var(--tok-comment, #8c7db0);
+  font-style: italic;
+  opacity: 0.68;
+  margin-top: 0.14em;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  word-break: break-word;
+  pointer-events: none;
+  user-select: none;
+}
+
+.spicetify-ide-line.is-active-line .spicetify-ide-line-adlib {
+  opacity: 0.86;
+  color: color-mix(in srgb, var(--tok-keyword, #7dcfff) 55%, var(--tok-comment, #8c7db0));
+}
+
+.spicetify-ide-line.is-rtl .spicetify-ide-line-adlib {
+  padding-left: 0;
+  padding-right: calc(2.5em + 28px);
+  direction: rtl;
+  text-align: right;
+}
+
+.spicetify-ide-line.is-adlib-only-line {
+  font-style: italic;
+  opacity: 0.78;
+  color: var(--tok-comment, #8c7db0);
+}
+
+.spicetify-ide-line.is-adlib-only-line .spicetify-line-gutter::after {
+  content: " //";
+  color: var(--tok-comment, #8c7db0);
+}
+
+.spicetify-ide-line.is-adlib-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.spicetify-line-gutter {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.65em;
+  min-width: 2.5em;
+  text-align: right;
+  margin-right: 14px;
+  user-select: none;
+  font-weight: 300;
+}
+
+.spicetify-code-token {
+  padding: var(--ide-token-padding);
+  border-radius: 4px;
+  display: inline-block;
+  transition: all 0.14s ease;
+}
+
+.spicetify-tok-keyword { color: var(--tok-keyword); font-weight: 700; }
+.spicetify-tok-method { color: var(--tok-method); font-weight: 600; }
+.spicetify-tok-string { color: var(--tok-string); }
+.spicetify-tok-variable { color: var(--tok-variable); }
+.spicetify-tok-number { color: var(--tok-number); }
+.spicetify-tok-comment { color: var(--tok-comment); font-style: italic; }
+.spicetify-tok-operator { color: #f43f5e; font-weight: 600; }
+
+.spicetify-code-token.active-word {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 calc(12px * var(--ide-glow-mult)) var(--tok-keyword), 0 0 calc(24px * var(--ide-glow-mult)) var(--tok-method);
+  transform: scale(1.18);
+  font-weight: 800;
+}
+
+.spicetify-code-token.is-word-bounce {
+  animation: spicetifyTokenBounce 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes spicetifyTokenBounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.24) translateY(-2px); }
+  100% { transform: scale(1.18); }
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-ide-line.is-future-line {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-code-token {
+  transition: color 0.14s ease, text-shadow 0.14s ease;
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-code-token.is-untyped {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-code-token.is-typing {
+  clip-path: inset(0 calc(100% - var(--type-pct, 100%)) 0 0);
+  color: #ffffff;
+  text-shadow: 0 0 calc(10px * var(--ide-glow-mult, 1)) #ffffff, 0 0 calc(20px * var(--ide-glow-mult, 1)) var(--tok-keyword);
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-ide-line.is-rtl .spicetify-code-token.is-typing {
+  clip-path: inset(0 0 0 calc(100% - var(--type-pct, 100%)));
+}
+
+.spicetify-tw-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 1.12em;
+  border-radius: 2px;
+  background: var(--tok-keyword, #ff4fa8);
+  box-shadow: 0 0 calc(10px * var(--ide-glow-mult, 1)) var(--tok-keyword, #ff4fa8), 0 0 16px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 4;
+  display: none;
+  will-change: transform;
+  transition: transform 55ms linear;
+  animation: spicetifyTwCaretBlink 0.85s steps(2, start) infinite;
+}
+
+.spicetify-tw-caret.is-typing-solid {
+  animation: none;
+  opacity: 1;
+}
+
+.spicetify-ide-plane.is-typewriter .spicetify-ide-line.is-active-line .spicetify-tw-caret.is-visible {
+  display: block;
+}
+
+@keyframes spicetifyTwCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.22; }
+}
