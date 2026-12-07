@@ -1,5 +1,5 @@
 /**
- * Spicetify IDE Lyrics v1.4.1
+ * Spicetify IDE Lyrics v1.4.2
  * Synchronized lyric visualizer styled as code syntax with 3D perspective and screensaver mode for Spotify.
  *
  * Generated from spicetify-ide-lyrics/src/ via spicetify-ide-lyrics/build.py.
@@ -7182,7 +7182,7 @@
   // --- src/js/engine.js ---
   class SpicetifyIDELyricsEngine {
     constructor() {
-      this.version = "1.4.1";
+      this.version = "1.4.2";
       this.enabled = true;
       this.isFullscreen = false;
       this.isLockActive = false;
