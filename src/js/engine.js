@@ -1,6 +1,6 @@
 class SpicetifyIDELyricsEngine {
   constructor() {
-    this.version = "1.3.1";
+    this.version = "1.4.0";
     this.enabled = true;
     this.isFullscreen = false;
     this.isLockActive = false;
